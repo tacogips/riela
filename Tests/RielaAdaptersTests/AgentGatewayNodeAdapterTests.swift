@@ -737,6 +737,41 @@ private func vendorArguments(_ params: GatewayExecuteParams) -> [String] { param
   }
 }
 
+@Test func gatewayAdapterMapsMuseBackendAndSandboxArguments() async throws {
+  let cases: [(AgentSandboxMode?, [String])] = [
+    (.readOnly, ["--reasoning-effort", "high", "--disable-write", "--disable-shell", "--disable-approval", "--disable-request-user-input"]),
+    (.workspaceWrite, ["--reasoning-effort", "high", "--disable-approval", "--disable-request-user-input", "--trust-workspace"]),
+    (.dangerFullAccess, ["--reasoning-effort", "high", "--yolo", "--disable-request-user-input"]),
+    (nil, ["--reasoning-effort", "high", "--disable-approval", "--disable-request-user-input"])
+  ]
+  for (sandbox, expectedPrefix) in cases {
+    let executor = GatewayStubExecutor()
+    let output = try await AgentGatewayNodeAdapter(
+      environment: ["RIELA_MUSE_AGENT_EXECUTABLE": "/custom/bin/muse"],
+      executorFactory: executor.factory
+    ).execute(
+      AdapterExecutionInput(
+        node: AgentNodePayload(
+          id: "worker",
+          executionBackend: .museAgent,
+          model: "muse-spark-1.3",
+          effort: .high,
+          agentSandbox: sandbox
+        ),
+        promptText: "hello"
+      ),
+      context: AdapterExecutionContext()
+    )
+    let params = try #require(executor.params())
+    #expect(params.vendor == .muse)
+    #expect(params.model == "muse-spark-1.3")
+    #expect(params.executable == "/custom/bin/muse")
+    #expect(vendorArguments(params) == expectedPrefix)
+    #expect(output.provider == "muse")
+    #expect(output.model == "muse-spark-1.3")
+  }
+}
+
 private actor GatewayEventStore {
   var values: [AdapterBackendEvent] = []
   func append(_ event: AdapterBackendEvent) { values.append(event) }

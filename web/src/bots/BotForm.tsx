@@ -9,6 +9,7 @@ export const drivers = [
   ['claude-code-agent', 'Claude Code'],
   ['cursor-cli-agent', 'Cursor CLI'],
   ['antigravity-agent', 'Antigravity'],
+  ['muse-agent', 'Muse'],
   ['official/openai-sdk', 'OpenAI SDK'],
   ['official/anthropic-sdk', 'Anthropic SDK'],
   ['official/gemini-sdk', 'Gemini SDK'],

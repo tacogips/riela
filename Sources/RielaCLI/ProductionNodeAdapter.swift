@@ -31,6 +31,7 @@ public func makeProductionNodeAdapter(
         .claudeCodeAgent: gatewayFactory,
         .cursorCliAgent: gatewayFactory,
         .antigravityAgent: gatewayFactory,
+        .museAgent: gatewayFactory,
         .officialOpenAISDK: gatewayFactory,
         .officialAnthropicSDK: gatewayFactory,
         .officialGeminiSDK: gatewayFactory,

@@ -23,7 +23,7 @@ enum AskAgentPolicy {
       provider: provider,
       providerProxy: proxy
     )
-    return (node, backend == .cursorCliAgent || backend == .antigravityAgent)
+    return (node, backend == .cursorCliAgent || backend == .antigravityAgent || backend == .museAgent)
   }
 
   /// Claude Code maps the read-only sandbox to plan mode, which refuses MCP
@@ -71,6 +71,7 @@ enum AskAgentPolicy {
     case .claudeCodeAgent, .officialAnthropicSDK: ("anthropic", "https://api.anthropic.com/v1")
     case .cursorCliAgent, .officialCursorSDK: ("cursor-api", "https://api.cursor.com/v1")
     case .antigravityAgent, .officialGeminiSDK: ("gemini", "https://generativelanguage.googleapis.com/v1beta")
+    case .museAgent: ("meta", "https://api.meta.com/v1")
     }
     let name = resolved.providerName ?? defaults.name
     let defaultURL = name == "openrouter" ? ModelCatalogService.openRouterBaseURL : defaults.baseURL

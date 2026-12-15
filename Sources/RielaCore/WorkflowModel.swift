@@ -5,6 +5,7 @@ public enum CliAgentBackend: String, Codable, CaseIterable, Sendable {
   case claudeCodeAgent = "claude-code-agent"
   case cursorCliAgent = "cursor-cli-agent"
   case antigravityAgent = "antigravity-agent"
+  case museAgent = "muse-agent"
 }
 
 public enum NodeExecutionBackend: String, Codable, CaseIterable, Hashable, Sendable {
@@ -12,6 +13,7 @@ public enum NodeExecutionBackend: String, Codable, CaseIterable, Hashable, Senda
   case claudeCodeAgent = "claude-code-agent"
   case cursorCliAgent = "cursor-cli-agent"
   case antigravityAgent = "antigravity-agent"
+  case museAgent = "muse-agent"
   case officialOpenAISDK = "official/openai-sdk"
   case officialAnthropicSDK = "official/anthropic-sdk"
   case officialGeminiSDK = "official/gemini-sdk"
@@ -27,6 +29,8 @@ public enum NodeExecutionBackend: String, Codable, CaseIterable, Hashable, Senda
       .cursorCliAgent
     case .antigravityAgent:
       .antigravityAgent
+    case .museAgent:
+      .museAgent
     case .officialOpenAISDK, .officialAnthropicSDK, .officialGeminiSDK, .officialCursorSDK:
       nil
     }
@@ -91,6 +95,7 @@ public struct AgentToolPolicy: Codable, Equatable, Sendable {
   public var claudeArguments: [String]
   public var cursorArguments: [String]
   public var antigravityArguments: [String]
+  public var museArguments: [String]
 
   public init(
     mode: AgentToolPolicyMode? = nil,
@@ -99,6 +104,7 @@ public struct AgentToolPolicy: Codable, Equatable, Sendable {
     claudeArguments: [String] = [],
     cursorArguments: [String] = [],
     antigravityArguments: [String] = [],
+    museArguments: [String] = [],
     preset: AgentToolPolicyPreset? = nil
   ) {
     self.preset = preset
@@ -108,6 +114,7 @@ public struct AgentToolPolicy: Codable, Equatable, Sendable {
     self.claudeArguments = claudeArguments
     self.cursorArguments = cursorArguments
     self.antigravityArguments = antigravityArguments
+    self.museArguments = museArguments
   }
 
   private enum CodingKeys: String, CodingKey {
@@ -118,6 +125,7 @@ public struct AgentToolPolicy: Codable, Equatable, Sendable {
     case claudeArguments
     case cursorArguments
     case antigravityArguments
+    case museArguments
   }
 
   public init(from decoder: Decoder) throws {
@@ -129,6 +137,7 @@ public struct AgentToolPolicy: Codable, Equatable, Sendable {
       claudeArguments: try container.decodeIfPresent([String].self, forKey: .claudeArguments) ?? [],
       cursorArguments: try container.decodeIfPresent([String].self, forKey: .cursorArguments) ?? [],
       antigravityArguments: try container.decodeIfPresent([String].self, forKey: .antigravityArguments) ?? [],
+      museArguments: try container.decodeIfPresent([String].self, forKey: .museArguments) ?? [],
       preset: try container.decodeIfPresent(AgentToolPolicyPreset.self, forKey: .preset)
     )
   }
@@ -143,6 +152,9 @@ public struct AgentToolPolicy: Codable, Equatable, Sendable {
     try container.encode(cursorArguments, forKey: .cursorArguments)
     if !antigravityArguments.isEmpty {
       try container.encode(antigravityArguments, forKey: .antigravityArguments)
+    }
+    if !museArguments.isEmpty {
+      try container.encode(museArguments, forKey: .museArguments)
     }
   }
 }

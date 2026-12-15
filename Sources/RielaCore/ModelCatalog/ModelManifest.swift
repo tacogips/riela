@@ -42,6 +42,9 @@ public enum ModelManifest {
       "gemini-4-neon", "gemini-4-carbon", "gemini-4-argon", "gemini-4-hydrogen",
       "gemini-3.8-flash", "claude-opus-5-5", "claude-sonnet-5-5"
     ]),
+    .museAgent: reasoningModels([
+      "muse-wonder-1.0", "muse-ember-1.1", "muse-ember-1.0", "muse-spark-1.3", "muse-spark-1.2"
+    ]),
     .officialOpenAISDK: reasoningModels([
       "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-astra", "gpt-5.6", "gpt-5.4-mini", "gpt-5.5", "gpt-5.4"
     ]),

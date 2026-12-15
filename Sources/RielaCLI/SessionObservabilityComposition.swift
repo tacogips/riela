@@ -30,6 +30,7 @@ enum SessionObservabilityComposition {
       GatewayEventActivityProbe(backend: .claudeCodeAgent),
       GatewayEventActivityProbe(backend: .cursorCliAgent),
       GatewayEventActivityProbe(backend: .antigravityAgent),
+      GatewayEventActivityProbe(backend: .museAgent),
       GatewayEventActivityProbe(backend: .officialOpenAISDK),
       GatewayEventActivityProbe(backend: .officialAnthropicSDK),
       GatewayEventActivityProbe(backend: .officialGeminiSDK),

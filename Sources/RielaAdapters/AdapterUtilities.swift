@@ -133,6 +133,8 @@ public func agentToolPolicyArguments(_ policy: AgentToolPolicy?, backend: CliAge
     backendSpecific = policy.cursorArguments
   case .antigravityAgent:
     backendSpecific = policy.antigravityArguments
+  case .museAgent:
+    backendSpecific = policy.museArguments
   }
   return policy.additionalArguments + backendSpecific
 }

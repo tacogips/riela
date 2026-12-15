@@ -68,6 +68,7 @@ public func resolveAgentToolPolicy(
   policy.claudeArguments = try arguments(policy.claudeArguments)
   policy.cursorArguments = try arguments(policy.cursorArguments)
   policy.antigravityArguments = try arguments(policy.antigravityArguments)
+  policy.museArguments = try arguments(policy.museArguments)
   guard let preset = policy.preset else { return policy }
   guard let executionBackend,
         AgentToolPolicyPresetArguments.isSupported(preset, backend: executionBackend) else {
@@ -83,7 +84,7 @@ public func resolveAgentToolPolicy(
     policy.codexArguments = presetArguments + policy.additionalArguments + policy.codexArguments
   case .claudeCodeAgent:
     policy.claudeArguments = presetArguments + policy.additionalArguments + policy.claudeArguments
-  case .cursorCliAgent, .antigravityAgent, .officialOpenAISDK, .officialAnthropicSDK, .officialGeminiSDK, .officialCursorSDK:
+  case .cursorCliAgent, .antigravityAgent, .museAgent, .officialOpenAISDK, .officialAnthropicSDK, .officialGeminiSDK, .officialCursorSDK:
     return policy
   }
   policy.additionalArguments = []

@@ -1,12 +1,12 @@
 {
-  "originHash" : "d8609ea238b6bd94a38718e868c402c9d66e4ce19270624cf1ccb6ba92b0f8a5",
+  "originHash" : "d830baf0cd5c128e0b69524e8720e110014b3d62f5d30a1ec29dfd07cab380e7",
   "pins" : [
     {
       "identity" : "agent-gateway",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tacogips/agent-gateway.git",
       "state" : {
-        "revision" : "54bd7dc2262f693291932bc4bd5a70ff5daf83a9"
+        "revision" : "5051a780bef5ca3dff24f4a4029cf7b67f82bc0f"
       }
     },
     {

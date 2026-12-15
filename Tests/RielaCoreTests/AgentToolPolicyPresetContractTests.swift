@@ -121,13 +121,16 @@ final class AgentToolPolicyPresetContractTests: XCTestCase {
       .codexAgent: Set(AgentToolPolicyPreset.allCases),
       .claudeCodeAgent: Set(AgentToolPolicyPreset.allCases),
       .cursorCliAgent: [],
+      .antigravityAgent: [],
+      .museAgent: [],
       .officialOpenAISDK: Set(AgentToolPolicyPreset.allCases),
       .officialAnthropicSDK: Set(AgentToolPolicyPreset.allCases),
       .officialGeminiSDK: Set(AgentToolPolicyPreset.allCases),
       .officialCursorSDK: [.noTools]
     ]
     let nonCLIBackends: [NodeExecutionBackend] = [
-      .cursorCliAgent, .officialOpenAISDK, .officialAnthropicSDK, .officialGeminiSDK, .officialCursorSDK
+      .cursorCliAgent, .antigravityAgent, .museAgent,
+      .officialOpenAISDK, .officialAnthropicSDK, .officialGeminiSDK, .officialCursorSDK
     ]
 
     for backend in NodeExecutionBackend.allCases {

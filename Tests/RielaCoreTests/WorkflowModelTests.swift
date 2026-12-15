@@ -6,6 +6,8 @@ final class WorkflowModelTests: XCTestCase {
     XCTAssertEqual(normalizeCliAgentBackend("codex-agent"), .codexAgent)
     XCTAssertEqual(normalizeCliAgentBackend("claude-code-agent"), .claudeCodeAgent)
     XCTAssertEqual(normalizeCliAgentBackend("cursor-cli-agent"), .cursorCliAgent)
+    XCTAssertEqual(normalizeCliAgentBackend("antigravity-agent"), .antigravityAgent)
+    XCTAssertEqual(normalizeCliAgentBackend("muse-agent"), .museAgent)
     XCTAssertNil(normalizeCliAgentBackend("official/openai-sdk"))
     XCTAssertEqual(normalizeNodeExecutionBackend("official/anthropic-sdk"), .officialAnthropicSDK)
     XCTAssertEqual(normalizeNodeExecutionBackend("official/gemini-sdk"), .officialGeminiSDK)

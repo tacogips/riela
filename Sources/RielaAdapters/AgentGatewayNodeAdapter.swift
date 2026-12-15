@@ -791,6 +791,7 @@ private func gatewayVendor(_ node: AgentNodePayload) throws -> GatewayVendor {
   case .claudeCodeAgent: return .claudeCode
   case .cursorCliAgent: return .cursor
   case .antigravityAgent: return .antigravity
+  case .museAgent: return .muse
   case .officialOpenAISDK:
     return node.provider?.name == GatewayVendor.openRouter.rawValue ? .openRouter : .openAI
   case .officialAnthropicSDK: return .anthropic
@@ -816,6 +817,7 @@ private func gatewayVendorExecutable(
   case .claudeCode: ("claudeExecutable", "RIELA_CLAUDE_CODE_AGENT_EXECUTABLE")
   case .cursor: ("cursorExecutable", "RIELA_CURSOR_CLI_AGENT_EXECUTABLE")
   case .antigravity: ("antigravityExecutable", "RIELA_ANTIGRAVITY_AGENT_EXECUTABLE")
+  case .muse: ("museExecutable", "RIELA_MUSE_AGENT_EXECUTABLE")
   case .openAI, .anthropic, .gemini, .openRouter, .cursorAPI: ("", "")
   }
   if case let .string(value)? = input.node.variables[keys.variable] { return value }
@@ -834,6 +836,7 @@ private func gatewayVendorArguments(
   case .claudeCode: ("claudeAdditionalArgs", .claudeCodeAgent)
   case .cursor: ("cursorAdditionalArgs", .cursorCliAgent)
   case .antigravity: ("antigravityAdditionalArgs", .antigravityAgent)
+  case .muse: ("museAdditionalArgs", .museAgent)
   case .openAI, .anthropic, .gemini, .openRouter, .cursorAPI: ("", .codexAgent)
   }
   let configured: [String]
@@ -865,6 +868,10 @@ private func gatewayVendorArguments(
       + (input.node.effort.map { ["--effort", $0.rawValue] } ?? [])
       + antigravitySandboxArguments(for: input.node.agentSandbox)
       + uniqueImageDirectories(images).flatMap { ["--add-dir", $0] }
+  case .muse:
+    (input.node.effort.map { ["--reasoning-effort", $0.rawValue] } ?? [])
+      + museSandboxArguments(for: input.node.agentSandbox)
+      + images.flatMap { ["--image", $0] }
   case .openAI, .anthropic, .gemini, .openRouter, .cursorAPI:
     []
   }
@@ -927,6 +934,15 @@ private func antigravitySandboxArguments(for sandbox: AgentSandboxMode?) -> [Str
   case .workspaceWrite: ["--mode", "accept-edits", "--dangerously-skip-permissions"]
   case .dangerFullAccess: ["--dangerously-skip-permissions"]
   case nil: ["--dangerously-skip-permissions"]
+  }
+}
+
+private func museSandboxArguments(for sandbox: AgentSandboxMode?) -> [String] {
+  switch sandbox {
+  case .readOnly: ["--disable-write", "--disable-shell", "--disable-approval", "--disable-request-user-input"]
+  case .workspaceWrite: ["--disable-approval", "--disable-request-user-input", "--trust-workspace"]
+  case .dangerFullAccess: ["--yolo", "--disable-request-user-input"]
+  case nil: ["--disable-approval", "--disable-request-user-input"]
   }
 }
 

@@ -121,3 +121,5 @@ core
 .direnv/
 result
 /result-*
+
+/ODIN-HANDOFF-*.md

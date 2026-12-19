@@ -20,6 +20,7 @@ private final class GatewayStubExecutor: GatewayExecuting, @unchecked Sendable {
   private let lock = NSLock()
   private let steps: [Step]
   private let resultText: String
+  private let reportedModel: String?
   private let vendorSessionId: String?
   private let usage: GatewayUsage?
   private let failure: GatewayRPCError?
@@ -31,12 +32,14 @@ private final class GatewayStubExecutor: GatewayExecuting, @unchecked Sendable {
   init(
     steps: [Step] = [],
     resultText: String = "ok",
+    reportedModel: String? = nil,
     vendorSessionId: String? = nil,
     usage: GatewayUsage? = nil,
     failure: GatewayRPCError? = nil
   ) {
     self.steps = steps
     self.resultText = resultText
+    self.reportedModel = reportedModel
     self.vendorSessionId = vendorSessionId
     self.usage = usage
     self.failure = failure
@@ -71,7 +74,7 @@ private final class GatewayStubExecutor: GatewayExecuting, @unchecked Sendable {
     }
     return GatewayExecuteResult(
       vendor: params.vendor,
-      model: params.model,
+      model: reportedModel ?? params.model,
       text: resultText,
       usage: usage,
       sessionId: vendorSessionId
@@ -364,6 +367,48 @@ private func vendorArguments(_ params: GatewayExecuteParams) -> [String] { param
   #expect(params.baseURL == "https://api.kimi.example")
   #expect(params.apiKeyEnvironment == "KIMI_API_KEY")
   #expect(params.providerName == nil)
+}
+
+@Test(arguments: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra"],
+      [NodeReasoningEffort.low, .medium, .high, .xhigh, nil])
+func gatewayAdapterForwardsCodexModelAndEffort(model: String, effort: NodeReasoningEffort?) async throws {
+  let executor = GatewayStubExecutor(reportedModel: "")
+  let output = try await AgentGatewayNodeAdapter(environment: ["PATH": ""], executorFactory: executor.factory).execute(
+    .init(node: .init(id: "worker", executionBackend: .codexAgent, model: model, effort: effort,
+      agentSandbox: .workspaceWrite, agentToolPolicy: AgentToolPolicy(codexArguments: ["--search"]),
+      variables: ["codexAdditionalArgs": .array([.string("--ephemeral")])]), promptText: "fixture"),
+    context: .init()
+  )
+  let params = try #require(executor.params())
+  var expected: [String] = []
+  if let effort { expected += ["-c", "model_reasoning_effort=\"\(effort.rawValue)\""] }
+  expected += ["-c", "sandbox_mode=\"workspace-write\"", "--search", "--ephemeral", "--disable", "multi_agent"]
+  #expect(params.vendor == .codex)
+  #expect(params.model == model)
+  #expect(vendorArguments(params) == expected)
+  #expect(output.provider == "codex")
+  #expect(output.model == model)
+  let row = [model, effort?.rawValue ?? "absent", params.vendor.rawValue, params.model] + params.arguments
+  let encodedRow = try #require(String(data: JSONEncoder().encode(row), encoding: .utf8))
+  print("STUB " + encodedRow)
+}
+
+@Test(arguments: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra"])
+func gatewayAdapterSurfacesCodexFailureAfterForwarding(model: String) async throws {
+  let executor = GatewayStubExecutor(failure: GatewayRPCError(code: -32603, message: "fixture failure"))
+  do {
+    _ = try await AgentGatewayNodeAdapter(environment: ["PATH": ""], executorFactory: executor.factory).execute(
+      .init(node: .init(id: "worker", executionBackend: .codexAgent, model: model, effort: .high),
+            promptText: "fixture"), context: .init()
+    )
+    Issue.record("expected a provider error")
+  } catch let error as AdapterExecutionError {
+    #expect(error.message.contains("fixture failure"))
+  }
+  let params = try #require(executor.params())
+  #expect(params.vendor == .codex)
+  #expect(params.model == model)
+  #expect(vendorArguments(params).prefix(2).elementsEqual(["-c", "model_reasoning_effort=\"high\""]))
 }
 
 @Test func gatewayAdapterPreservesCLIExecutionControls() async throws {
